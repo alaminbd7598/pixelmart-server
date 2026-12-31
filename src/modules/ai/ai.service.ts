@@ -52,7 +52,7 @@ const answerSchema = z.object({
   picks: z.array(z.object({ id: z.string(), reason: z.string().max(300) })).max(6),
 });
 
-async function askModel(query: string, candidates: Document[]) {
+async function askModel(model: string, query: string, candidates: Document[]) {
   const catalogue = candidates.map((product, index) => ({
     id: String(index + 1),
     name: product.name,
@@ -64,7 +64,7 @@ async function askModel(query: string, candidates: Document[]) {
     rating: product.ratingCount ? product.ratingAvg : "no reviews yet",
     sales: product.totalSales,
   }));
-  const response = await fetch(`${env.geminiBaseUrl}/models/${env.geminiModel}:generateContent`, {
+  const response = await fetch(`${env.geminiBaseUrl}/models/${model}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": env.geminiApiKey },
     body: JSON.stringify({
@@ -108,7 +108,7 @@ async function askModel(query: string, candidates: Document[]) {
         },
       },
     }),
-    signal: AbortSignal.timeout(25_000),
+    signal: AbortSignal.timeout(12_000),
   });
   if (!response.ok) throw new Error(`Gemini answered ${response.status}`);
   const body = (await response.json()) as {
@@ -116,6 +116,21 @@ async function askModel(query: string, candidates: Document[]) {
   };
   const text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("") ?? "";
   return answerSchema.parse(JSON.parse(text));
+}
+
+/** Free models are sometimes overloaded, so the next one is tried before giving up. */
+async function askWithFallback(query: string, candidates: Document[]) {
+  const models = [...new Set([env.geminiModel, ...env.geminiFallbackModels])];
+  let lastError: unknown;
+  for (const model of models) {
+    try {
+      return await askModel(model, query, candidates);
+    } catch (error) {
+      lastError = error;
+      console.warn(`${model} failed:`, (error as Error).message);
+    }
+  }
+  throw lastError;
 }
 
 export async function recommend(query: string) {
@@ -127,7 +142,7 @@ export async function recommend(query: string) {
 
   let answer;
   try {
-    answer = await askModel(query, candidates);
+    answer = await askWithFallback(query, candidates);
   } catch (error) {
     console.error("AI recommendation failed:", (error as Error).message);
     throw new ApiError(502, "The AI finder is busy right now. Please try again in a moment", "AI_FAILED");

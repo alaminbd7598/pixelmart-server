@@ -14,6 +14,7 @@ export const env = {
   stripeApiHost: process.env.STRIPE_API_HOST ?? "",
   geminiApiKey: process.env.GEMINI_API_KEY ?? "",
   geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash",
+  geminiFallbackModels: ["gemini-3.1-flash-lite", "gemini-2.5-flash"],
   geminiBaseUrl: trimSlash(
     process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta",
   ),
