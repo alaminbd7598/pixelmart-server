@@ -11,6 +11,8 @@ import { ApiError, badRequest } from "../../utils/http.js";
 export const FILE_TYPES = ["zip", "rar", "7z", "pdf", "epub", "psd", "ai", "pptx", "fig"] as const;
 export const MAX_FILE_BYTES = 100 * 1024 * 1024;
 
+type IssueSignedTokenOptions = Parameters<typeof issueSignedToken>[0];
+
 const UPLOAD_MINUTES = 15;
 const DOWNLOAD_MINUTES = 5;
 
@@ -38,10 +40,23 @@ export function newFileKey(sellerId: ObjectId, name: string) {
   return `${sellerPrefix(sellerId)}${randomBytes(12).toString("hex")}/${base}.${extension}`;
 }
 
+/**
+ * After a pause, a sleeping function can hold a dead connection to the store, and a request on
+ * it never answers. Each try is limited to a few seconds and the second one connects again.
+ */
+async function signedToken(options: IssueSignedTokenOptions) {
+  try {
+    return await issueSignedToken({ ...options, abortSignal: AbortSignal.timeout(6_000) });
+  } catch (error) {
+    console.error("The file store did not answer, trying again", error);
+    return issueSignedToken({ ...options, abortSignal: AbortSignal.timeout(10_000) });
+  }
+}
+
 export async function createUploadUrl(key: string, size: number, req: Request) {
   if (!env.hasBlobStore) return localUrl("put", key, UPLOAD_MINUTES, req);
   const validUntil = Date.now() + UPLOAD_MINUTES * 60_000;
-  const token = await issueSignedToken({
+  const token = await signedToken({
     pathname: key,
     operations: ["put"],
     maximumSizeInBytes: size,
@@ -63,7 +78,7 @@ export async function createUploadUrl(key: string, size: number, req: Request) {
 export async function createDownloadUrl(key: string, req: Request) {
   if (!env.hasBlobStore) return localUrl("get", key, DOWNLOAD_MINUTES, req);
   const validUntil = Date.now() + DOWNLOAD_MINUTES * 60_000;
-  const token = await issueSignedToken({ pathname: key, operations: ["get"], validUntil });
+  const token = await signedToken({ pathname: key, operations: ["get"], validUntil });
   const { presignedUrl } = await presignUrl(token, {
     operation: "get",
     pathname: key,
@@ -76,7 +91,7 @@ export async function createDownloadUrl(key: string, req: Request) {
 export async function storedFileSize(key: string): Promise<number | null> {
   try {
     if (!env.hasBlobStore) return (await stat(localPath(key))).size;
-    return (await head(key)).size;
+    return (await head(key, { abortSignal: AbortSignal.timeout(10_000) })).size;
   } catch (error) {
     const missing =
       error instanceof BlobNotFoundError || (error as NodeJS.ErrnoException).code === "ENOENT";

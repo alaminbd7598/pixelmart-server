@@ -12,6 +12,9 @@ function getClient() {
   if (!env.mongoUri) throw new Error("MONGODB_URI is not set");
   clientPromise ??= new MongoClient(env.mongoUri, {
     maxPoolSize: 10,
+    // A connection that slept with the function may be dead: drop it instead of waiting on it.
+    maxIdleTimeMS: 60_000,
+    socketTimeoutMS: 15_000,
     serverSelectionTimeoutMS: 8000,
   })
     .connect()
