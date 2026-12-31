@@ -1,6 +1,6 @@
 import compression from "compression";
 import cors from "cors";
-import express, { Router } from "express";
+import express, { Router, type RequestHandler } from "express";
 import helmet from "helmet";
 import { getDb } from "./config/db.js";
 import { env } from "./config/env.js";
@@ -26,7 +26,9 @@ import { meRoutes } from "./modules/users/me.routes.js";
 export const app = express();
 
 app.set("trust proxy", 1);
-app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+// Vercel's type check reads helmet's CommonJS types, where the default export is not callable.
+const secureHeaders = helmet as unknown as (options: object) => RequestHandler;
+app.use(secureHeaders({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(compression());
 app.use(
   cors({

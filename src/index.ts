@@ -1,5 +1,5 @@
 import express from "express";
-import { app as api } from "./app.js";
+import { app as api } from "./api.js";
 import { env } from "./config/env.js";
 
 // Vercel looks for an Express app exported from this file.
