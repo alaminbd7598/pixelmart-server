@@ -8,13 +8,15 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
-    "db:indexes": "tsx src/scripts/indexes.ts"
+    "db:setup": "tsx src/scripts/setup.ts",
+    "build": "tsc --noEmit && tsx src/scripts/setup.ts"
   },
   "engines": {
     "node": ">=20"
   },
   "license": "MIT",
   "dependencies": {
+    "@better-auth/utils": "^0.5.3",
     "@vercel/blob": "^3.0.1",
     "compression": "^1.8.2",
     "cors": "^2.8.6",
