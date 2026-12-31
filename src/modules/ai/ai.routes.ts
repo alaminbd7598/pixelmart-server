@@ -1,5 +1,5 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { handle, parse } from "../../utils/http.js";
 import { recommend } from "./ai.service.js";
@@ -10,7 +10,7 @@ aiRoutes.post(
   "/recommend",
   rateLimit({
     windowMs: 60_000,
-    limit: 12,
+    limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
     message: { success: false, message: "That is a lot of questions. Please wait a minute" },

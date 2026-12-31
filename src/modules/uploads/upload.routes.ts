@@ -1,6 +1,6 @@
 import path from "node:path";
 import express, { Router } from "express";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import multer from "multer";
 import { z } from "zod";
 import { env } from "../../config/env.js";
@@ -32,7 +32,7 @@ uploadRoutes.post(
   "/image",
   rateLimit({
     windowMs: 10 * 60_000,
-    limit: 40,
+    limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: { success: false, message: "Too many uploads. Please wait a few minutes" },

@@ -10,7 +10,7 @@ import {
   verifyToken,
 } from "../../middleware/auth.js";
 import type { Order, OrderStatus } from "../../types.js";
-import { handle, notFound, parse, toObjectId } from "../../utils/http.js";
+import { forbidden, handle, notFound, parse, toObjectId } from "../../utils/http.js";
 import { paginate, readPage } from "../../utils/pagination.js";
 import { asString, containsRegex } from "../../utils/text.js";
 import { startCheckout } from "../payments/payment.service.js";
@@ -127,7 +127,7 @@ orderRoutes.post(
       orders.findOne(owns, { projection: { _id: 1 } }),
       products.findOne({ _id: productId }),
     ]);
-    if (!order) throw notFound("A paid order for this product");
+    if (!order) throw forbidden("Buy this product to download it");
     if (!product) throw notFound("Product file");
     const url = await createDownloadUrl(product.file.key, req);
     await orders.updateOne(
