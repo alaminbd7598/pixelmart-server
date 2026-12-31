@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { BlobNotFoundError, del, head, issueSignedToken, presignUrl } from "@vercel/blob";
+import { BlobNotFoundError, del, head, issueSignedToken, presignUrl, put } from "@vercel/blob";
 import type { Request } from "express";
 import type { ObjectId } from "mongodb";
 import { env } from "../../config/env.js";
@@ -83,6 +83,12 @@ export async function storedFileSize(key: string): Promise<number | null> {
     if (missing) return null;
     throw error;
   }
+}
+
+/** Used by the setup script. Sellers upload straight from the browser instead. */
+export async function storeFile(key: string, body: Buffer) {
+  if (!env.hasBlobStore) return writeLocal(key, body);
+  await put(key, body, { access: "private", addRandomSuffix: false, allowOverwrite: true });
 }
 
 export async function removeFile(key: string) {
