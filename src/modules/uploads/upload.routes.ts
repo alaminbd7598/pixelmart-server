@@ -45,16 +45,18 @@ uploadRoutes.post(
     }
     const form = new FormData();
     form.append("image", req.file.buffer.toString("base64"));
-    const response = await fetch(`https://api.imgbb.com/1/upload?key=${env.imgbbApiKey}`, {
+    const response = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(env.imgbbApiKey)}`, {
       method: "POST",
       body: form,
       signal: AbortSignal.timeout(20_000),
     }).catch(() => null);
     const body = (await response?.json().catch(() => null)) as {
       data?: { display_url?: string; url?: string };
+      error?: { message?: string; code?: number };
     } | null;
     const url = body?.data?.url ?? body?.data?.display_url;
     if (!response?.ok || !url) {
+      console.error(`imgbb answered ${response?.status ?? "nothing"}:`, body?.error?.code, body?.error?.message);
       throw new ApiError(502, "The image host did not accept this image. Try another one");
     }
     return { url };
