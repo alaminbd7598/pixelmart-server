@@ -61,8 +61,8 @@ const section = (sort: Record<string, 1 | -1>, limit: number, match = {}) =>
       .toArray();
   });
 
-productRoutes.get("/featured", section({ ratingAvg: -1, ratingCount: -1, approvedAt: -1 }, 6));
-productRoutes.get("/trending", section({ totalSales: -1, ratingAvg: -1 }, 4, { totalSales: { $gt: 0 } }));
+productRoutes.get("/featured", section({ ratingAvg: -1, ratingCount: -1, totalSales: -1, approvedAt: 1 }, 6));
+productRoutes.get("/trending", section({ totalSales: -1, ratingAvg: -1 }, 4));
 productRoutes.get("/recent", section({ approvedAt: -1 }, 4));
 
 /** Up to three approved products, by id, for the compare page. */
