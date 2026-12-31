@@ -57,7 +57,7 @@ uploadRoutes.post(
     const url = body?.data?.url ?? body?.data?.display_url;
     if (!response?.ok || !url) {
       console.error(`imgbb answered ${response?.status ?? "nothing"}:`, body?.error?.code, body?.error?.message);
-      throw new ApiError(502, "The image host did not accept this image. Try another one");
+      throw new ApiError(502, "This image could not be uploaded. Try another one, or paste an image link");
     }
     return { url };
   }, 201),
