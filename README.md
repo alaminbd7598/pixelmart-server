@@ -2,8 +2,8 @@
 
 The Express and MongoDB API behind PixelMart, a multi-vendor marketplace for digital products. It handles products, orders, Stripe payments, private files, reviews, statistics and AI recommendations.
 
-- **Live API:** being deployed
-- **Live site:** being deployed
+- **Live API:** https://pixelmart-server-psi.vercel.app
+- **Live site:** https://pixelmart-client-gray.vercel.app
 - **Client repository:** https://github.com/alaminbd7598/pixelmart-client
 
 ## Key features
